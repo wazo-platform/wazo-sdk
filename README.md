@@ -205,8 +205,8 @@ wdk relay resume <id>       # open the Claude session behind an escalation to ap
 wdk relay dismiss <id>...
 ```
 
-Setup, on each machine (needs `claude`, `jq`, `python3`, sshd reachable from peers,
-e.g. over Tailscale; on macOS enable Remote Login):
+Setup, on each machine (needs `claude`, `jq`, `python3`, and sshd reachable from peers over
+the internal VPN, at a stable address or `~/.ssh/config` alias; on macOS enable Remote Login):
 
 1. List the peers allowed to send you requests in `~/.config/wdk/config.yml`:
    ```yaml
