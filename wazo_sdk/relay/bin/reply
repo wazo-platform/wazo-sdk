@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# usage: reply <<'MSG' ... MSG
+# Sends stdin to the peer of the current request. Peer and thread come from the
+# environment set by relay-handle, never from arguments.
+set -euo pipefail
+R=$HOME/.relay
+[[ -n ${RELAY_ID:-} ]] || { echo "reply: no relay request in this environment" >&2; exit 2; }
+jq -Rs --arg th "$RELAY_THREAD" '{kind: "reply", thread: $th, body: .}' > "$R/log/$RELAY_ID.reply.json"
+ssh -i "$R/id_ed25519" -o IdentitiesOnly=yes -o BatchMode=yes "$RELAY_PEER" < "$R/log/$RELAY_ID.reply.json"
+touch "$R/done/$RELAY_ID"

@@ -191,6 +191,41 @@ wdk chores [--list]
 wdk chores <chore>
 ```
 
+## Relaying requests to a teammate's Claude
+
+`wdk relay` sends a message to a teammate's machine, where a headless Claude Code session
+answers it following that teammate's rules and skills, or escalates to them.
+
+```sh
+echo "Which port does wazo-websocketd listen on?" | wdk relay francis@fchartrand-mac-m1
+wdk relay francis@fchartrand-mac-m1 -t <thread> < follow-up.txt  # continue a thread
+wdk relay inbox             # replies and escalations waiting for you
+wdk relay inbox <id>        # show one
+wdk relay resume <id>       # open the Claude session behind an escalation to approve or take over
+wdk relay dismiss <id>...
+```
+
+Setup, on each machine (needs `claude`, `jq`, `python3`, and sshd reachable from peers over
+the internal VPN, at a stable address or `~/.ssh/config` alias; on macOS enable Remote Login):
+
+1. List the peers allowed to send you requests in `~/.config/wdk/config.yml`:
+   ```yaml
+   relay:
+     peers:
+       francis@fchartrand-mac-m1: ssh-ed25519 AAAA... relay
+   ```
+2. `wdk relay install`: installs `~/.relay`, generates your relay key (print it to give to
+   peers), and writes the peers' forced-command entries in `~/.ssh/authorized_keys`.
+   Re-run after changing the peers list.
+3. Edit your rules in `~/.relay/agent/CLAUDE.md`, permissions in
+   `~/.relay/agent/.claude/settings.json` (what Claude may read), skills in
+   `~/.relay/agent/.claude/skills/`, and how you get notified in `~/.relay/bin/notify`.
+   Install never overwrites these.
+
+A peer's key can only run `relay-recv`. Claude can only act through `reply` and `escalate`,
+which take the peer and thread from the environment, never from Claude. Replies are delivered
+to your inbox, never to Claude, so two relays cannot loop.
+
 ## Running the integration tests
 
 The integration tests run `wdk` against a Docker container that acts as the remote server.

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Owner notification hook, $1 = one-line summary. Yours to replace (ntfy, Slack webhook, ...);
+# `wdk relay install` never overwrites it.
+if command -v osascript >/dev/null; then
+  osascript -e 'on run argv' -e 'display notification (item 1 of argv) with title "Relay"' -e 'end run' "$1"
+else
+  export DBUS_SESSION_BUS_ADDRESS=${DBUS_SESSION_BUS_ADDRESS:-unix:path=/run/user/$(id -u)/bus}
+  notify-send Relay "$1"
+fi 2>/dev/null || true

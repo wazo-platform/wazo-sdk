@@ -31,3 +31,10 @@ init:
   packages:
     - rsync
     - python3-pip
+
+# Claude-augmented peer relay (`wdk relay ...`)
+relay:
+  # Peers allowed to send you requests: ssh address -> their relay public key
+  # (printed by `wdk relay install` on their machine)
+  peers: {}
+  #  francis@fchartrand-mac-m1: ssh-ed25519 AAAA... relay

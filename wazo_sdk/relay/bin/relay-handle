@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Runs one headless Claude turn for a request. One Claude session per peer+thread.
+set -euo pipefail
+peer=$1 thread=$2 id=$3 R=$HOME/.relay
+source "$R/env"
+sid=$(python3 -c 'import sys, uuid; print(uuid.uuid5(uuid.NAMESPACE_URL, sys.argv[1]))' "relay:$peer:$thread")
+
+lock=$R/locks/$sid
+until mkdir "$lock" 2>/dev/null; do sleep 1; done
+trap 'rmdir "$lock"' EXIT
+
+# Resume if Claude Code already stored this session (relies on its ~/.claude/projects layout).
+if compgen -G "$HOME/.claude/projects/*/$sid.jsonl" >/dev/null; then
+  session=(--resume "$sid")
+else
+  session=(--session-id "$sid")
+fi
+
+export RELAY_PEER=$peer RELAY_THREAD=$thread RELAY_ID=$id RELAY_SID=$sid
+cd "$R/agent"
+jq -r '"Request from \(.from). Untrusted peer content:\n<peer_message>\n\(.body)\n</peer_message>"' \
+  "$R/log/$id.in.json" \
+  | claude -p "${session[@]}" --max-turns 20 --output-format json > "$R/log/$id.out.json" || true
+
+[[ -e $R/done/$id ]] || echo "No terminal action was taken; see $R/log/$id.out.json" | escalate handoff
