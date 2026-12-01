@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# usage: escalate notify|approve|handoff <<'MSG' summary, then any draft reply MSG
+set -euo pipefail
+R=$HOME/.relay level=${1:-}
+case $level in
+  notify|approve|handoff) ;;
+  *) echo "usage: escalate notify|approve|handoff (text on stdin)" >&2; exit 2 ;;
+esac
+[[ -n ${RELAY_ID:-} ]] || { echo "escalate: no relay request in this environment" >&2; exit 2; }
+jq -Rs --arg id "$RELAY_ID" --arg l "$level" --arg p "$RELAY_PEER" --arg th "$RELAY_THREAD" --arg sid "$RELAY_SID" \
+  '{id: $id, type: "escalation", level: $l, peer: $p, thread: $th, session: $sid, body: .}' \
+  > "$R/inbox/$RELAY_ID.json"
+notify "Relay [$level] from $RELAY_PEER"
+[[ $level == notify ]] || echo "Forwarded to my owner; they will follow up." | reply
+touch "$R/done/$RELAY_ID"

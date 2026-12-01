@@ -22,6 +22,9 @@ if TYPE_CHECKING:
     class InitConfigData(TypedDict):
         packages: list[str]
 
+    class RelayConfigData(TypedDict):
+        peers: dict[str, str]
+
     class ConfigData(TypedDict):
         hostname: str
         local_source: str
@@ -34,6 +37,7 @@ if TYPE_CHECKING:
         github_token: str | None
         github_orgs: list[str]
         init: InitConfigData
+        relay: RelayConfigData
 
     class ProjectConfigData(TypedDict):
         python2: bool
@@ -147,6 +151,11 @@ class Config:
     @property
     def init_packages(self) -> list[str]:
         return self._file_config.get('init', {}).get('packages', DEFAULT_INIT_PACKAGES)
+
+    @property
+    def relay_peers(self) -> dict[str, str]:
+        """ssh address (user@host) -> that peer's relay public key"""
+        return (self._file_config.get('relay') or {}).get('peers') or {}
 
     def get_project(self, short_name: str) -> Project:
         name = self.get_project_name(short_name)

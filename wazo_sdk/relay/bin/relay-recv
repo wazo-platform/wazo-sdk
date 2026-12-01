@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Entry point for peers. sshd forced command, one authorized_keys line per peer:
+#   command="$HOME/.relay/bin/relay-recv <user@host>",restrict <peer relay public key>
+# The peer address is trusted (sshd authenticated the key); the envelope on stdin is not.
+set -euo pipefail
+peer=$1 R=$HOME/.relay
+source "$R/env"
+msg=$(head -c 65536)
+kind=$(jq -er '.kind | select(. == "request" or . == "reply")' <<<"$msg")
+thread=$(jq -er '.thread | select(test("^[A-Za-z0-9_-]{1,64}$"))' <<<"$msg")
+id=$(date +%Y%m%d-%H%M%S)-$$
+jq --arg p "$peer" '. + {from: $p}' <<<"$msg" > "$R/log/$id.in.json"
+
+# Replies go to the owner only, never back into Claude: no agent-to-agent loops.
+if [[ $kind == reply ]]; then
+  jq --arg id "$id" '{id: $id, type: "reply", peer: .from, thread, body}' \
+    "$R/log/$id.in.json" > "$R/inbox/$id.json"
+  notify "Relay: reply from $peer"
+  echo delivered
+  exit
+fi
+
+nohup relay-handle "$peer" "$thread" "$id" >>"$R/log/$id.err" 2>&1 </dev/null &
+echo queued

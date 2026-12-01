@@ -113,9 +113,13 @@ class Mounter:
         self.logger = logger
         self._config = config
         self._hostname: str = config.hostname  # type: ignore
-        self._local_dir: str = config.local_source
         self._remote_dir: str = config.remote_source  # type: ignore
         self._state = state
+
+    @property
+    def _local_dir(self) -> str:
+        # Lazy: commands that never mount (e.g. relay) work without local_source.
+        return self._config.local_source
 
     def list_(self) -> Generator[tuple[str, bool, str | None], None, None]:
         mounts = self._state.get_mounts(self._hostname)

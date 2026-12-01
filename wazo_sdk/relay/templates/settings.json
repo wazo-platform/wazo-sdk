@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(reply:*)",
+      "Bash(escalate:*)",
+      "Read(~/work/**)",
+      "Grep",
+      "Glob",
+      "Skill"
+    ],
+    "deny": [
+      "Read(~/.ssh/**)",
+      "Read(~/.relay/**)",
+      "Edit",
+      "Write",
+      "NotebookEdit",
+      "WebFetch",
+      "WebSearch"
+    ]
+  }
+}
