@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2018-2024 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2018-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0+
 
 from setuptools import find_packages, setup
@@ -12,6 +12,7 @@ setup(
     author_email='dev@wazo.community',
     url='http://wazo.community',
     packages=find_packages(),
+    python_requires='>=3.11',
     entry_points={
         'console_scripts': [
             f'{NAME}=wazo_sdk.main:main',
