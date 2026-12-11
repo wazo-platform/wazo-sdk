@@ -160,6 +160,7 @@ run_wdk() {
 remote_source: /usr/src/wazo
 rsync_only: ${WDK_RSYNC_ONLY:-true}
 cache_dir: $WDK_CACHE_DIR
+${WDK_EXTRA_CONFIG:-}
 EOF
     wdk --config "$config_file" \
         --project-file "$project_file" \

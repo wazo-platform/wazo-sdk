@@ -1,8 +1,9 @@
-# Copyright 2018-2024 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2018-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0+
 from __future__ import annotations
 
 import logging
+import shlex
 from argparse import ArgumentParser, Namespace
 from collections.abc import Iterator
 from typing import Any, TypedDict
@@ -76,6 +77,7 @@ class Init(Command):
 
     def take_action(self, parsed_args: Namespace) -> None:
         assert self.config.hostname
+        self._ensure_remote_source(self.config.hostname)
         package_manager = PackageManager(self.config.hostname, self.logger)
         if not self.config.init_packages:
             self.app.stdout.write('no packages to install\n')
@@ -91,3 +93,9 @@ class Init(Command):
             else:
                 self.app.stdout.write(f'package {pkg["name"]} installation failed\n')
                 self.app.stderr.write(pkg["details"] + '\n')
+
+    def _ensure_remote_source(self, hostname: str) -> None:
+        remote_source = self.config.remote_source
+        assert remote_source
+        sh.ssh(hostname, f'mkdir -p {shlex.quote(remote_source)}')
+        self.app.stdout.write(f'remote source directory ready: {remote_source}\n')
