@@ -58,14 +58,6 @@ ln -s $(readlink -f project.yml) ~/.config/wdk/project.yml
 If using WSL2, please be aware that you should use a filesystem that is in the Linux
 partition used by your utility virtual machine. Otherwise, inotify will not work.
 
-### On the target machine (Wazo)
-
-```sh
-apt update
-apt install rsync
-mkdir /usr/src/wazo  # or whatever your <local_source>
-```
-
 ## Configuration
 
 The default location of the configuration file is `~/.config/wdk/config.yml` you can check
@@ -105,6 +97,18 @@ configuration file for example the mount will have to be redone when you change 
 file.
 
 Note that new entry points will need the project to be unmounted and mounted again to be applied.
+
+## Preparing a stack
+
+Run once on each new stack, before mounting projects:
+
+```sh
+wdk init
+```
+
+It creates your `remote_source` directory on the stack and installs the
+packages listed under `init: packages` in the configuration (`rsync` and
+`python3-pip` by default).
 
 ## Mounting a project
 
@@ -220,10 +224,7 @@ tox -e integration -- integration_tests/suite/test_mount.bats
 
 ### Common causes
 
-Make sure you have:
-
-* created your `<remote_source>` (`/usr/src/wazo` by default)
-* installed rsync on your target machine
+Make sure you have run `wdk init` on your stack.
 
 ### Increase the verbosity of errors
 
