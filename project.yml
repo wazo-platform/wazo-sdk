@@ -146,6 +146,7 @@ wazo-confgend:
     etc/wazo-confgend/templates: /etc/wazo-confgend/templates
   clean:
     - /usr/local/bin/wazo-confgend
+    - /usr/local/bin/wazo-confgend-wait
 
 wazo-confgend-client:
   bind:
